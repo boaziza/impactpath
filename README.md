@@ -1,9 +1,5 @@
 # ImpactPath Africa — Build Specification
 
-> Context file for Claude Code. This is the buildable spec derived from the project's SRS (v1.0). It contains the tech stack, data model, API surface, feature requirements, non-functional constraints, and a suggested build order. Rename to `CLAUDE.md` if you want Claude Code to auto-load it as project context.
-
----
-
 ## 1. What we're building
 
 ImpactPath Africa is a web-based career and internship matching platform for African Leadership University (ALU) students. Unlike keyword-based job boards, it matches students to opportunities on **mission alignment** — a student's impact goals, target sectors, and skills — scored by a weighted matching engine.
@@ -362,8 +358,6 @@ Mirrors the project's Scrum sprints. Build vertical slices so each stage is demo
 3. **Opportunity management + dashboards** — employer create/edit/deactivate + status; student browse/apply UI; employer review UI.
 4. **Notifications + analytics** — in-app + SMTP email notifications (new match, status change, new application); admin analytics dashboard + CSV export; audit logging.
 5. **Testing, UAT, deploy** — tests, accessibility pass (WCAG 2.1 AA), fix defects, deploy MVP to cloud, wire daily backups.
-
-Suggested first milestone to hand Claude Code: **Stage 0 + Stage 1**, ending with a working auth flow and a student able to create a complete mission profile.
 
 ---
 
