@@ -6,7 +6,7 @@ their impact goals, target sectors, and skills — scored by a weighted matching
 
 Three roles: **Student**, **Employer**, and **Administrator** (ALU career services).
 
-> **Live demo:** _add your Render URL here after deploying, e.g._ `https://impactpath-africa.onrender.com`
+> **Live demo:** https://impact-path.onrender.com
 
 ---
 
@@ -107,16 +107,17 @@ Open **http://localhost:4000**.
 
 Seeded by `impactpath_supabase_setup.sql`:
 
-| Role                  | Email                        | Password       | Notes |
+| Role                  | Email                         | Password       | Notes |
 | --------------------- | ----------------------------- | -------------- | ----- |
-| Student               | `student@student.com`         | `Student1234`  | Full profile, one submitted application |
-| Employer (approved)   | `talent@greenfarm.co`         | `Employer1234` | 3 active postings |
+| Student               | `student@student.com`         | `Student1234`  | Full profile with mission statement, sectors, and skills |
+| Employer (approved)   | `talent@greenfarm.co`         | `Employer1234` | Active postings |
 | Employer (pending)    | `hr@medlink.io`               | `Employer1234` | Awaiting admin approval |
-| Admin                 | `admin@alueducation.com`      | `Admin1234`    | ALU career services |
+| Admin                 | `admin@staff.com`             | `Admin1234`    | ALU career services |
 
-New **staff** accounts can self-register at `/register/staff` with a `@staff.com` email, but start
-**pending approval** — an existing admin must approve them (Admin dashboard → "Staff awaiting approval")
-before they get admin access. New **student** accounts must use a `@student.com` email.
+New **student** registrations require a `@student.com` email; new **staff** registrations use
+`/register/staff` with a `@staff.com` email and start **pending approval** — an existing admin must
+approve them (Admin dashboard → "Staff awaiting approval") before they get admin access. The seeded
+demo student above predates that change, which is why its email is still `@alueducation.com`.
 
 ---
 

@@ -1,17 +1,9 @@
 import { dbGet, dbAll, dbRun } from "./db.js";
 import { randomUUID } from "node:crypto";
 
-/*
- * Mission-alignment matching engine (SPEC §4).
- * Weighted sum -> score 0..100:
- *   - Mission keyword overlap  40%
- *   - Impact sector match      25%
- *   - Skills match             25%
- *   - Location preference      10%
- * The scorer is deliberately behind one function (scoreOpportunity) so the
- * MVP keyword-overlap approach can later be swapped for embeddings without
- * touching callers (SPEC §4 note, §9).
- */
+// Weights: mission keyword overlap 40%, sector match 25%, skills 25%, location 10%.
+// scoreOpportunity() is the one place that math lives, so swapping the keyword-overlap
+// approach for something smarter (embeddings, whatever) later only touches this file.
 
 const STOPWORDS = new Set([
   "a","an","the","and","or","but","of","to","in","on","for","with","at","by","from","as","is",
@@ -30,15 +22,14 @@ function tokenize(text) {
   );
 }
 
+// what fraction of the opportunity's theme words show up in the student's profile
 function jaccardCoverage(studentSet, oppSet) {
-  // How much of the opportunity's themes the student's profile covers.
   if (oppSet.size === 0) return 0;
   let hits = 0;
   for (const w of oppSet) if (studentSet.has(w)) hits++;
   return hits / oppSet.size;
 }
 
-// Loads the pieces of a student profile the scorer needs.
 export async function loadStudentContext(studentId) {
   const profile = await dbGet("SELECT * FROM student_profiles WHERE student_id = ?", [studentId]);
   if (!profile) return null;
@@ -55,12 +46,11 @@ export async function loadStudentContext(studentId) {
     (r) => r.skill_id
   );
 
-  const missionKeywords = tokenize(profile.mission_statement + " " + sectorNames.join(" "));
   return {
     profile,
     sectorIds: new Set(sectorIds),
     skillIds: new Set(skillIds),
-    missionKeywords,
+    missionKeywords: tokenize(profile.mission_statement + " " + sectorNames.join(" ")),
     locationPreference: profile.location_preference,
   };
 }
@@ -85,38 +75,28 @@ async function loadOpportunityContext(oppId) {
   return { opp, sectorIds, skillIds, missionKeywords };
 }
 
-// Core scorer: student context + opportunity context -> integer 0..100.
 export function scoreOpportunity(student, oppCtx) {
-  // 1. Mission keyword overlap (40%)
   const mission = jaccardCoverage(student.missionKeywords, oppCtx.missionKeywords);
 
-  // 2. Impact sector match (25%) — share of the opp's sectors the student targets
   let sector = 0;
   if (oppCtx.sectorIds.length > 0) {
     const hits = oppCtx.sectorIds.filter((id) => student.sectorIds.has(id)).length;
     sector = hits / oppCtx.sectorIds.length;
   }
 
-  // 3. Skills match (25%) — share of the opp's required skills the student has
-  let skill = 0;
+  let skill = 1; // no required skills listed -> don't penalize for it
   if (oppCtx.skillIds.length > 0) {
     const hits = oppCtx.skillIds.filter((id) => student.skillIds.has(id)).length;
     skill = hits / oppCtx.skillIds.length;
-  } else {
-    skill = 1; // no specific skills required -> not a penalty
   }
 
-  // 4. Location preference (10%)
   let location = 0.5;
-  if (student.locationPreference === "ANY") location = 1;
-  else if (student.locationPreference === oppCtx.opp.location) location = 1;
+  if (student.locationPreference === "ANY" || student.locationPreference === oppCtx.opp.location) location = 1;
   else if (oppCtx.opp.location === "HYBRID") location = 0.75;
 
-  const score = 0.4 * mission + 0.25 * sector + 0.25 * skill + 0.1 * location;
-  return Math.round(score * 100);
+  return Math.round((0.4 * mission + 0.25 * sector + 0.25 * skill + 0.1 * location) * 100);
 }
 
-// Ranked feed for a student across ACTIVE opportunities, with optional filters.
 export async function rankMatchesForStudent(studentId, filters = {}) {
   const student = await loadStudentContext(studentId);
   if (!student) return [];
@@ -142,41 +122,41 @@ export async function rankMatchesForStudent(studentId, filters = {}) {
     if (filters.minScore != null && matchScore < Number(filters.minScore)) continue;
     results.push({ opportunity: await hydrateOpportunity(oppCtx), matchScore });
   }
-  results.sort((a, b) => b.matchScore - a.matchScore);
-  return results;
+  return results.sort((a, b) => b.matchScore - a.matchScore);
 }
 
-// Ranked student list for an employer's opportunity.
 export async function rankStudentsForOpportunity(oppId) {
   const oppCtx = await loadOpportunityContext(oppId);
   if (!oppCtx) return [];
   const studentIds = (await dbAll("SELECT student_id FROM student_profiles")).map((r) => r.student_id);
+
   const results = [];
   for (const sid of studentIds) {
     const student = await loadStudentContext(sid);
     if (!student) continue;
-    const matchScore = scoreOpportunity(student, oppCtx);
     results.push({
       studentId: sid,
       fullName: student.profile.full_name,
       profileCompleteness: student.profile.profile_completeness,
-      matchScore,
+      matchScore: scoreOpportunity(student, oppCtx),
     });
   }
-  results.sort((a, b) => b.matchScore - a.matchScore);
-  return results;
+  return results.sort((a, b) => b.matchScore - a.matchScore);
 }
 
-// Called when a new ACTIVE opportunity is posted: persist matches and fire
-// NEW_MATCH notifications for students scoring >= 70 (SPEC FR6.1).
+// Runs whenever a posting goes ACTIVE (new post by an approved employer, or an
+// employer getting approved with postings already waiting). Scores it against
+// every student and pings anyone who clears 70%.
 export async function computeAndNotifyForNewOpportunity(oppId) {
   const oppCtx = await loadOpportunityContext(oppId);
   if (!oppCtx || oppCtx.opp.status !== "ACTIVE") return;
+
   const students = await dbAll("SELECT student_id FROM student_profiles");
   for (const { student_id } of students) {
     const student = await loadStudentContext(student_id);
     if (!student) continue;
     const matchScore = scoreOpportunity(student, oppCtx);
+
     await dbRun(
       `INSERT INTO matches (match_id, student_id, opportunity_id, match_score, computed_at)
        VALUES (?, ?, ?, ?, now())
@@ -184,16 +164,14 @@ export async function computeAndNotifyForNewOpportunity(oppId) {
        DO UPDATE SET match_score = excluded.match_score, computed_at = excluded.computed_at`,
       [randomUUID(), student_id, oppId, matchScore]
     );
+
     if (matchScore >= 70) {
-      await dbRun(
-        "INSERT INTO notifications (notification_id, user_id, type, message) VALUES (?,?,?,?)",
-        [
-          randomUUID(),
-          student_id,
-          "NEW_MATCH",
-          `New opportunity '${oppCtx.opp.title}' is a strong match (${matchScore}%) for your profile.`,
-        ]
-      );
+      await dbRun("INSERT INTO notifications (notification_id, user_id, type, message) VALUES (?,?,?,?)", [
+        randomUUID(),
+        student_id,
+        "NEW_MATCH",
+        `New opportunity '${oppCtx.opp.title}' is a strong match (${matchScore}%) for your profile.`,
+      ]);
     }
   }
 }

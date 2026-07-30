@@ -46,8 +46,7 @@ export async function dbAll(sql, params = [], executor = pool) {
 }
 
 export async function dbRun(sql, params = [], executor = pool) {
-  const { rowCount } = await executor.query(toPgSql(sql), params);
-  return { changes: rowCount };
+  await executor.query(toPgSql(sql), params);
 }
 
 // Runs fn(client) inside a transaction. Pass `client` as the `executor` arg
