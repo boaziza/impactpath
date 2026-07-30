@@ -87,11 +87,6 @@ export function Layout() {
       <main id="main-content" className="app-main container">
         <Outlet />
       </main>
-      <footer className="app-footer">
-        <div className="container">
-          <p>&copy; {new Date().getFullYear()} ImpactPath Africa &mdash; African Leadership University</p>
-        </div>
-      </footer>
     </div>
   );
 }

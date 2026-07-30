@@ -9,7 +9,7 @@ export function Home() {
     <div>
       <section className="hero">
         <div>
-          <span className="hero-eyebrow">Built for ALU students</span>
+          <span className="hero-eyebrow">Built for students</span>
           <h1>Find work that matches your mission, not just your keywords.</h1>
           <p className="hero-lede">
             ImpactPath ranks internships and jobs by how well they align with the impact you want to
