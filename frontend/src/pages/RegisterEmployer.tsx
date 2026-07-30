@@ -36,8 +36,8 @@ export function RegisterEmployer() {
 
     setSubmitting(true);
     try {
-      await authApi.registerEmployer({ companyName, email, sector, description, password });
-      navigate("/register/success", { state: { email } });
+      const res = await authApi.registerEmployer({ companyName, email, sector, description, password });
+      navigate("/register/success", { state: { email, message: res.message, verifyUrl: res.verifyUrl } });
     } catch (err) {
       const apiErr = err as ApiError;
       setFormError(apiErr.message);

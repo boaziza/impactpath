@@ -19,7 +19,9 @@ export function Login() {
     try {
       const user = await login({ email, password });
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from ?? (user.role === "STUDENT" ? "/profile" : "/"));
+      const home =
+        user.role === "EMPLOYER" ? "/employer" : user.role === "ADMIN" ? "/admin" : "/matches";
+      navigate(from ?? home);
     } catch (err) {
       const apiErr = err as ApiError;
       setFormError(apiErr.message ?? "Could not log in. Check your credentials and try again.");

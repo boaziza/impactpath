@@ -34,8 +34,8 @@ export function RegisterStudent() {
 
     setSubmitting(true);
     try {
-      await authApi.registerStudent({ fullName, email, password });
-      navigate("/register/success", { state: { email } });
+      const res = await authApi.registerStudent({ fullName, email, password });
+      navigate("/register/success", { state: { email, message: res.message, verifyUrl: res.verifyUrl } });
     } catch (err) {
       const apiErr = err as ApiError;
       setFormError(apiErr.message);

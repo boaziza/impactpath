@@ -1,7 +1,12 @@
-export const ALU_EMAIL_DOMAIN = "@alueducation.com";
+export const ALU_EMAIL_DOMAIN = "@student.com"; // students; ALU staff/admin use @staff.com
+export const STAFF_EMAIL_DOMAIN = "@staff.com";
 
 export function isAluEmail(email: string): boolean {
   return email.trim().toLowerCase().endsWith(ALU_EMAIL_DOMAIN);
+}
+
+export function isStaffEmail(email: string): boolean {
+  return email.trim().toLowerCase().endsWith(STAFF_EMAIL_DOMAIN);
 }
 
 export function isValidEmail(email: string): boolean {

@@ -6,6 +6,7 @@ import type { ApiError } from "../api/types";
 export function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [resetUrl, setResetUrl] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -14,7 +15,8 @@ export function ForgotPassword() {
     setFormError(null);
     setSubmitting(true);
     try {
-      await authApi.forgotPassword(email);
+      const res = await authApi.forgotPassword(email);
+      setResetUrl(res.resetUrl ?? null);
       setSubmitted(true);
     } catch (err) {
       const apiErr = err as ApiError;
@@ -31,6 +33,12 @@ export function ForgotPassword() {
         <div className="form-success-banner">
           If an account exists for {email}, we've sent a password reset link. It's valid for 1 hour.
         </div>
+        {resetUrl && (
+          <p className="field-hint">
+            No email server is configured for this prototype, so use this reset link directly:{" "}
+            <Link to={resetUrl.replace(/^https?:\/\/[^/]+/, "")}>reset your password</Link>.
+          </p>
+        )}
         <Link to="/login">Back to log in</Link>
       </div>
     );

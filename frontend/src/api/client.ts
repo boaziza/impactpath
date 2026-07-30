@@ -1,6 +1,6 @@
 import type { ApiError } from "./types";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
 const TOKEN_STORAGE_KEY = "impactpath.token";
 
 export function getToken(): string | null {
