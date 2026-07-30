@@ -1,0 +1,70 @@
+.profile-page {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .profile-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+.completeness-card h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.completeness-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.completeness-bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.2s ease;
+}
+
+.completeness-score {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.skill-add-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.skill-add-row select {
+  flex: 1;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}

@@ -1,0 +1,28 @@
+export const ALU_EMAIL_DOMAIN = "@alueducation.com";
+
+export function isAluEmail(email: string): boolean {
+  return email.trim().toLowerCase().endsWith(ALU_EMAIL_DOMAIN);
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+export interface PasswordCheck {
+  valid: boolean;
+  reasons: string[];
+}
+
+export function checkPasswordPolicy(password: string): PasswordCheck {
+  const reasons: string[] = [];
+  if (password.length < 8) reasons.push("at least 8 characters");
+  if (!/[A-Z]/.test(password)) reasons.push("one uppercase letter");
+  if (!/[0-9]/.test(password)) reasons.push("one number");
+  return { valid: reasons.length === 0, reasons };
+}
+
+export function countWords(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}

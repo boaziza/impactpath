@@ -1,0 +1,112 @@
+import { type FormEvent, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { authApi } from "../api/auth";
+import type { ApiError } from "../api/types";
+import { ALU_EMAIL_DOMAIN, checkPasswordPolicy, isAluEmail } from "../lib/validation";
+
+export function RegisterStudent() {
+  const navigate = useNavigate();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  function validate(): Record<string, string> {
+    const errors: Record<string, string> = {};
+    if (!fullName.trim()) errors.fullName = "Full name is required.";
+    if (!email.trim()) errors.email = "Email is required.";
+    else if (!isAluEmail(email))
+      errors.email = `Students must register with an ${ALU_EMAIL_DOMAIN} email address.`;
+    const passwordCheck = checkPasswordPolicy(password);
+    if (!passwordCheck.valid)
+      errors.password = `Password needs ${passwordCheck.reasons.join(", ")}.`;
+    return errors;
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await authApi.registerStudent({ fullName, email, password });
+      navigate("/register/success", { state: { email } });
+    } catch (err) {
+      const apiErr = err as ApiError;
+      setFormError(apiErr.message);
+      if (apiErr.fieldErrors) setFieldErrors(apiErr.fieldErrors);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="form-page">
+      <h1>Student registration</h1>
+      <p className="form-subtitle">Use your ALU email address to get started.</p>
+      {formError && <div className="form-error-banner">{formError}</div>}
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="field">
+          <label htmlFor="fullName">Full name</label>
+          <input
+            id="fullName"
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            aria-invalid={!!fieldErrors.fullName}
+            aria-describedby={fieldErrors.fullName ? "fullName-error" : undefined}
+          />
+          {fieldErrors.fullName && (
+            <span id="fullName-error" className="field-error">
+              {fieldErrors.fullName}
+            </span>
+          )}
+        </div>
+        <div className="field">
+          <label htmlFor="email">ALU email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder={`you${ALU_EMAIL_DOMAIN}`}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={fieldErrors.email ? "email-error" : undefined}
+          />
+          {fieldErrors.email && (
+            <span id="email-error" className="field-error">
+              {fieldErrors.email}
+            </span>
+          )}
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={!!fieldErrors.password}
+            aria-describedby="password-hint"
+          />
+          <span id="password-hint" className="field-hint">
+            At least 8 characters, including 1 uppercase letter and 1 number.
+          </span>
+          {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: "100%" }}>
+          {submitting ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+      <p className="form-links">
+        <Link to="/register">Back</Link>
+        <Link to="/login">Already have an account?</Link>
+      </p>
+    </div>
+  );
+}
