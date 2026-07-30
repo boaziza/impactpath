@@ -8,6 +8,11 @@ export function Layout() {
   const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
   const [unread, setUnread] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -34,7 +39,16 @@ export function Layout() {
           <Link to="/" className="brand">
             ImpactPath <span>Africa</span>
           </Link>
-          <nav aria-label="Primary">
+          <button
+            type="button"
+            className={`nav-toggle${menuOpen ? " open" : ""}`}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+          </button>
+          <nav aria-label="Primary" className={menuOpen ? "open" : ""}>
             {isAuthenticated ? (
               <>
                 {user?.role === "STUDENT" && (

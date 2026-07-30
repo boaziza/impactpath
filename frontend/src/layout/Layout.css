@@ -7,20 +7,26 @@
 .app-header {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .app-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding-block: 1rem;
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
   color: var(--color-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .brand span {
@@ -30,22 +36,111 @@
 .app-header nav {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.35rem;
 }
 
 .app-header nav a {
   text-decoration: none;
   color: var(--color-text);
   font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .app-header nav a:hover {
   color: var(--color-primary);
 }
 
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-toggle span,
+.nav-toggle span::before,
+.nav-toggle span::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--color-text);
+  position: relative;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-toggle span::before,
+.nav-toggle span::after {
+  content: "";
+  position: absolute;
+}
+
+.nav-toggle span::before { top: -6px; }
+.nav-toggle span::after { top: 6px; }
+
+.nav-toggle.open span {
+  background: transparent;
+}
+.nav-toggle.open span::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+.nav-toggle.open span::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .app-header nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow);
+    padding: 0.5rem 1.25rem 1rem;
+  }
+
+  .app-header nav.open {
+    display: flex;
+  }
+
+  .app-header nav a,
+  .app-header nav button {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--color-border);
+    width: 100%;
+    text-align: left;
+  }
+
+  .app-header nav a:last-of-type {
+    border-bottom: none;
+  }
+}
+
 .app-main {
   flex: 1;
-  padding-block: 2.5rem;
+  padding-block: 2rem;
+}
+
+@media (min-width: 640px) {
+  .app-main {
+    padding-block: 2.75rem;
+  }
 }
 
 .app-footer {
@@ -61,7 +156,7 @@
 }
 
 .form-page h1 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   margin-bottom: 0.25rem;
 }
 
