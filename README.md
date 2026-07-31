@@ -6,7 +6,7 @@ their impact goals, target sectors, and skills — scored by a weighted matching
 
 Three roles: **Student**, **Employer**, and **Administrator** (University career services).
 
-> **Live demo:** https://impact-path.onrender.com
+> **Live demo:** https://impactpath.onrender.com
 
 ---
 
