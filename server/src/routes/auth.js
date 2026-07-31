@@ -167,6 +167,15 @@ router.post("/login", ah(async (req, res) => {
   if (!user.is_verified)
     return res.status(403).json({ message: "Please verify your email address before logging in." });
 
+  if (user.role === "ADMIN" && !user.is_approved)
+    return res.status(403).json({ message: "Your staff account is pending approval by an existing administrator." });
+
+  if (user.role === "EMPLOYER") {
+    const emp = await dbGet("SELECT is_approved FROM employer_profiles WHERE employer_id = ?", [user.user_id]);
+    if (!emp?.is_approved)
+      return res.status(403).json({ message: "Your employer account is pending approval by your University career services." });
+  }
+
   await logAudit(user.user_id, "LOGIN");
   res.json(signSession(user));
 }));
