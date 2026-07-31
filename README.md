@@ -1,10 +1,10 @@
 # ImpactPath Africa
 
-A career and internship **matching platform for African Leadership University (ALU) students**.
+A career and internship **matching platform for University students**.
 Unlike keyword job boards, ImpactPath matches students to opportunities on **mission alignment** —
 their impact goals, target sectors, and skills — scored by a weighted matching engine.
 
-Three roles: **Student**, **Employer**, and **Administrator** (ALU career services).
+Three roles: **Student**, **Employer**, and **Administrator** (University career services).
 
 > **Live demo:** https://impact-path.onrender.com
 
@@ -112,7 +112,7 @@ Seeded by `impactpath_supabase_setup.sql`:
 | Student               | `student@student.com`         | `Student1234`  | Full profile with mission statement, sectors, and skills |
 | Employer (approved)   | `talent@greenfarm.co`         | `Employer1234` | Active postings |
 | Employer (pending)    | `hr@medlink.io`               | `Employer1234` | Awaiting admin approval |
-| Admin                 | `admin@staff.com`             | `Admin1234`    | ALU career services |
+| Admin                 | `admin@staff.com`             | `Admin1234`    | University career services |
 
 New **student** registrations require a `@student.com` email; new **staff** registrations use
 `/register/staff` with a `@staff.com` email and start **pending approval** — an existing admin must

@@ -9,10 +9,10 @@ const router = Router();
 const SALT_ROUNDS = 10;
 const AUTO_VERIFY = (process.env.AUTO_VERIFY ?? "true") === "true";
 const DEV_RETURN_TOKENS = (process.env.DEV_RETURN_TOKENS ?? "true") === "true";
-const ALU_DOMAIN = "@student.com";
+const UNI_DOMAIN = "@student.com";
 const STAFF_DOMAIN = "@staff.com";
 
-const isAluEmail = (email) => email.trim().toLowerCase().endsWith(ALU_DOMAIN);
+const isAluEmail = (email) => email.trim().toLowerCase().endsWith(UNI_DOMAIN);
 const isStaffEmail = (email) => email.trim().toLowerCase().endsWith(STAFF_DOMAIN);
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
@@ -45,7 +45,7 @@ router.post("/register/student", ah(async (req, res) => {
   const fieldErrors = {};
   if (!fullName.trim()) fieldErrors.fullName = "Full name is required.";
   if (!email.trim()) fieldErrors.email = "Email is required.";
-  else if (!isAluEmail(email)) fieldErrors.email = `Students must register with an ${ALU_DOMAIN} email address.`;
+  else if (!isAluEmail(email)) fieldErrors.email = `Students must register with an ${UNI_DOMAIN} email address.`;
   const pwReasons = passwordProblems(password);
   if (pwReasons.length) fieldErrors.password = `Password needs ${pwReasons.join(", ")}.`;
   if (Object.keys(fieldErrors).length)
@@ -106,7 +106,7 @@ router.post("/register/employer", ah(async (req, res) => {
 
   const resp = {
     message: AUTO_VERIFY
-      ? "Account created. Your organisation will be reviewed by ALU career services before opportunities go live."
+      ? "Account created. Your organisation will be reviewed by University career services before opportunities go live."
       : "Account created. Please check your email to verify your account.",
   };
   const token = await issueToken(userId, "VERIFY", 24 * 3600 * 1000);

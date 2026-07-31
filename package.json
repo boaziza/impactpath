@@ -2,7 +2,7 @@
   "name": "impactpath-africa",
   "version": "1.0.0",
   "private": true,
-  "description": "ImpactPath Africa — mission-alignment career & internship matching for ALU students. Single service: Express API + React SPA.",
+  "description": "ImpactPath Africa — mission-alignment career & internship matching for University students. Single service: Express API + React SPA.",
   "scripts": {
     "build": "npm --prefix frontend install --include=dev && npm --prefix frontend run build && npm --prefix server install --omit=dev",
     "start": "node server/src/index.js",

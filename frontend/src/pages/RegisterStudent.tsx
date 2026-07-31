@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi } from "../api/auth";
 import type { ApiError } from "../api/types";
-import { ALU_EMAIL_DOMAIN, checkPasswordPolicy, isAluEmail } from "../lib/validation";
+import { UNI_EMAIL_DOMAIN, checkPasswordPolicy, isAluEmail } from "../lib/validation";
 
 export function RegisterStudent() {
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ export function RegisterStudent() {
     if (!fullName.trim()) errors.fullName = "Full name is required.";
     if (!email.trim()) errors.email = "Email is required.";
     else if (!isAluEmail(email))
-      errors.email = `Students must register with an ${ALU_EMAIL_DOMAIN} email address.`;
+      errors.email = `Students must register with an ${UNI_EMAIL_DOMAIN} email address.`;
     const passwordCheck = checkPasswordPolicy(password);
     if (!passwordCheck.valid)
       errors.password = `Password needs ${passwordCheck.reasons.join(", ")}.`;
@@ -48,7 +48,7 @@ export function RegisterStudent() {
   return (
     <div className="form-page">
       <h1>Student registration</h1>
-      <p className="form-subtitle">Use your ALU email address to get started.</p>
+      <p className="form-subtitle">Use your University email address to get started.</p>
       {formError && <div className="form-error-banner">{formError}</div>}
       <form onSubmit={handleSubmit} noValidate>
         <div className="field">
@@ -68,11 +68,11 @@ export function RegisterStudent() {
           )}
         </div>
         <div className="field">
-          <label htmlFor="email">ALU email</label>
+          <label htmlFor="email">University email</label>
           <input
             id="email"
             type="email"
-            placeholder={`you${ALU_EMAIL_DOMAIN}`}
+            placeholder={`you${UNI_EMAIL_DOMAIN}`}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={!!fieldErrors.email}

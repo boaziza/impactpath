@@ -50,7 +50,7 @@ export function EmployerDashboard() {
 
       {hasUnderReview && (
         <div className="form-success-banner">
-          Some of your postings are <strong>under review</strong>. New organisations are verified by ALU career
+          Some of your postings are <strong>under review</strong>. New organisations are verified by University career
           services before their opportunities go live to students.
         </div>
       )}

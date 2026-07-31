@@ -101,7 +101,7 @@ export function AdminDashboard() {
       <div className="page-head">
         <div>
           <h1>Admin dashboard</h1>
-          <p>ALU career services — verify employers, moderate listings, and export reports.</p>
+          <p>University career services — verify employers, moderate listings, and export reports.</p>
         </div>
         <button className="btn btn-primary" onClick={exportCsv} disabled={reportBusy}>
           {reportBusy ? "Preparing…" : "Export applications (CSV)"}

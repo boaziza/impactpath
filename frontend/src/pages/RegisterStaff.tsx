@@ -49,7 +49,7 @@ export function RegisterStaff() {
     <div className="form-page">
       <h1>Staff registration</h1>
       <p className="form-subtitle">
-        For ALU career services staff. Your account needs approval from an existing administrator
+        For University career services staff. Your account needs approval from an existing administrator
         before you can access admin tools.
       </p>
       {formError && <div className="form-error-banner">{formError}</div>}
